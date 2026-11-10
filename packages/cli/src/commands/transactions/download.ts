@@ -47,7 +47,7 @@ export const transactionsDownloadCommand = buildCommand({
   },
   async func(this: void, flags: Flags, transactionId: string) {
     await runCommand(async () => {
-      const config = resolveCliConfig(flags);
+      const config = await resolveCliConfig(flags);
       const { role, id } = resolveRoleAndId(flags, config);
       const outPath = resolve(flags.to);
 

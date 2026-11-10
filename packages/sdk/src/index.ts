@@ -1,6 +1,7 @@
 export { InvocaClient, type InvocaClientInput } from "./client.js";
 export {
   resolveConfig,
+  loadConfig,
   hostFor,
   requireOauthToken,
   roleIdFor,
@@ -11,8 +12,24 @@ export {
   type InvocaConfig,
   type BaseUrlOverrides,
   type ResolveConfigInput,
+  type LoadConfigInput,
+  type ResolvedConfig,
+  type KeychainState,
   type Role,
 } from "./config.js";
+export {
+  KEYCHAIN_SERVICE,
+  CREDENTIAL_KEYS,
+  CREDENTIAL_RESOURCES,
+  bunSecretStore,
+  readKeychainValues,
+  resourceCredentialKeys,
+  resourceForCredentialKey,
+  type CredentialResource,
+  type KeychainReadResult,
+  type KeychainStatus,
+  type SecretStore,
+} from "./secrets.js";
 export {
   InvocaError,
   ErrorCode,

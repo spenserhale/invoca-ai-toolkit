@@ -49,7 +49,7 @@ export const signalApplyCommand = buildCommand({
         return;
       }
 
-      const client = buildClient(flags);
+      const client = await buildClient(flags);
       const result = await client.signal.apply(body);
       await emit(result, flags);
     });

@@ -97,7 +97,7 @@ export const bulkRingpoolAllocateCommand = buildCommand({
         return;
       }
 
-      const client = buildClient(flags);
+      const client = await buildClient(flags);
       const results = await client.bulkRingPool.allocate(requests);
       finishJob(job.id, "succeeded", `${results.length} allocations`);
 

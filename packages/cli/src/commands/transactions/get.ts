@@ -37,7 +37,7 @@ export const transactionsGetCommand = buildCommand({
   },
   async func(this: void, flags: Flags, transactionId: string) {
     await runCommand(async () => {
-      const config = resolveCliConfig(flags);
+      const config = await resolveCliConfig(flags);
       const { role, id } = resolveRoleAndId(flags, config);
       const client = buildClientFromConfig(config);
       const transaction = await fetchOne(client, role, id, transactionId);

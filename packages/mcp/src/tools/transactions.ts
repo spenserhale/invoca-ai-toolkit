@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { FastMCP } from "fastmcp";
-import { InvocaClient, resolveConfig, InvocaError } from "@invoca-toolkit/sdk";
+import { InvocaClient, loadConfig, InvocaError } from "@invoca-toolkit/sdk";
 
 const roleSchema = z.enum(["advertiser", "network", "affiliate"]);
 
@@ -24,8 +24,8 @@ const transactionsGetInputSchema = z.object({
   transaction_id: z.string().min(1),
 });
 
-function newClient(): InvocaClient {
-  return new InvocaClient(resolveConfig());
+async function newClient(): Promise<InvocaClient> {
+  return new InvocaClient(await loadConfig());
 }
 
 async function fetchOne(
@@ -55,7 +55,7 @@ export function registerTransactionsTools(server: FastMCP): void {
       "List transactions for an advertiser, network, or affiliate. Returns a bounded page of transaction records.",
     parameters: transactionsListInputSchema,
     execute: async (input) => {
-      const client = newClient();
+      const client = await newClient();
       const { as: role, id, ...queryParams } = input;
 
       const cleaned = Object.fromEntries(
@@ -88,7 +88,7 @@ export function registerTransactionsTools(server: FastMCP): void {
       "Fetch a single transaction by its transaction_id. Returns the full record including recording_download_url (a 5-minute pre-signed S3 URL).",
     parameters: transactionsGetInputSchema,
     execute: async (input) => {
-      const client = newClient();
+      const client = await newClient();
       const tx = await fetchOne(client, input.as, input.id, input.transaction_id);
       return JSON.stringify(tx, null, 2);
     },

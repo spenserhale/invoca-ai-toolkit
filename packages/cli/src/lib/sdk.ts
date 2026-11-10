@@ -1,17 +1,21 @@
-import { InvocaClient, resolveConfig, type InvocaConfig } from "@invoca-toolkit/sdk";
+import { InvocaClient, loadConfig, type InvocaConfig, type ResolvedConfig } from "@invoca-toolkit/sdk";
 import { loadProfile } from "./profiles.js";
 
 export interface SdkFactoryFlags {
   readonly profile?: string;
 }
 
-export function resolveCliConfig(flags: SdkFactoryFlags = {}): InvocaConfig {
+/**
+ * Resolve config for a CLI command: explicit profile values, then env,
+ * nearest .env, and the OS keychain (see loadConfig in the SDK).
+ */
+export async function resolveCliConfig(flags: SdkFactoryFlags = {}): Promise<ResolvedConfig> {
   const profile = flags.profile ? loadProfile(flags.profile) : undefined;
-  return resolveConfig(profile);
+  return loadConfig(profile);
 }
 
-export function buildClient(flags: SdkFactoryFlags = {}): InvocaClient {
-  return new InvocaClient(resolveCliConfig(flags));
+export async function buildClient(flags: SdkFactoryFlags = {}): Promise<InvocaClient> {
+  return new InvocaClient(await resolveCliConfig(flags));
 }
 
 export function buildClientFromConfig(config: InvocaConfig): InvocaClient {

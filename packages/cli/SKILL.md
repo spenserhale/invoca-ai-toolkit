@@ -1,21 +1,23 @@
 ---
 name: invoca
-description: Drive the Invoca Platform API from the command line (v0.1.0)
+description: Drive the Invoca Platform API from the command line (v0.2.0)
 ---
 
 # invoca
 
-Bun-compiled CLI for the Invoca Platform API. Version 0.1.0.
+Bun-compiled CLI for the Invoca Platform API. Version 0.2.0.
 
 ## Configuration
 
-Set via env or saved profiles:
+Credential precedence: profile (`--profile`) > process env > nearest `.env` > OS keychain.
 
-- `INVOCA_OAUTH_TOKEN` — required for `signal` and `transactions` commands.
-- `INVOCA_NETWORK` — your network subdomain (e.g. `mynetwork` for `mynetwork.invoca.net`).
+- `INVOCA_OAUTH_TOKEN` — required for `signal` and `transactions` commands. Store it once in the OS keychain with `invoca auth set oauth` (hidden prompt) or `... | invoca auth set oauth --stdin`; never pass it as an argument.
+- `INVOCA_NETWORK` — your network subdomain (e.g. `mynetwork` for `mynetwork.invoca.net`). Not a secret: env or `.env`.
+- `INVOCA_ROLE` + `INVOCA_{ADVERTISER,NETWORK,AFFILIATE}_ID` — default `--as` / `--id`. Not secrets: env or `.env`.
+- `INVOCA_KEYCHAIN=0` — skip the keychain lookup (CI, headless Linux).
 - `INVOCA_BASE_URL_{RINGPOOL,PNAPI,SIGNAL,TRANSACTIONS}` — optional overrides (sandbox/testing).
 
-Or use `invoca profile save <name> --oauth-token ... --network ...` and `--profile <name>` on each call.
+Check what resolved with `invoca auth list` and `invoca config show` (values are never printed). Move a plaintext `.env` token into the keychain with `invoca auth migrate`, then delete the `.env` line.
 
 ## Output
 
@@ -112,6 +114,89 @@ Flags:
 - `--csv` — Output as CSV
 - `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
 
+### `invoca auth set`
+
+Store a credential in the OS keychain (hidden prompt on a TTY, or --stdin); never accepted as an argument
+
+Positional:
+- `resource` — Credential resource: oauth (INVOCA_OAUTH_TOKEN)
+
+Flags:
+- `--key` — Only this credential env name
+- `--stdin` — Read the value from stdin (non-interactive)
+- `--dry-run` — Validate; no side effects
+- `--toon` — Output as TOON (default)
+- `--json` — Output as JSON
+- `--csv` — Output as CSV
+- `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
+
+Examples:
+
+```
+invoca auth set oauth
+pbpaste | invoca auth set oauth --stdin
+op read 'op://Vault/Invoca/token' | invoca auth set oauth --stdin
+```
+
+### `invoca auth list`
+
+List credentials with keychain state (set/missing/unknown) and active source; values never printed
+
+Flags:
+- `--toon` — Output as TOON (default)
+- `--json` — Output as JSON
+- `--csv` — Output as CSV
+- `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
+
+Examples:
+
+```
+invoca auth list
+invoca auth list --json
+```
+
+### `invoca auth delete`
+
+Remove a credential from the OS keychain (--force required)
+
+Positional:
+- `resource` — Credential resource: oauth
+
+Flags:
+- `--key` — Only this credential env name
+- `--force` — Bypass destructive-op guard
+- `--dry-run` — Validate; no side effects
+- `--toon` — Output as TOON (default)
+- `--json` — Output as JSON
+- `--csv` — Output as CSV
+- `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
+
+Examples:
+
+```
+invoca auth delete oauth --dry-run
+invoca auth delete oauth --force
+```
+
+### `invoca auth migrate`
+
+Copy credentials whose active source is a .env file into the keychain; files are not edited (see clean_up)
+
+Flags:
+- `--overwrite` — Replace keys that already exist in the keychain
+- `--dry-run` — Validate; no side effects
+- `--toon` — Output as TOON (default)
+- `--json` — Output as JSON
+- `--csv` — Output as CSV
+- `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
+
+Examples:
+
+```
+invoca auth migrate --dry-run
+invoca auth migrate
+```
+
 ### `invoca jobs list`
 
 List jobs from the local ledger (newest first, bounded)
@@ -149,6 +234,24 @@ Flags:
 - `--json` — Output as JSON
 - `--csv` — Output as CSV
 - `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
+
+### `invoca config show`
+
+Print resolved config (role, IDs, network, token presence, keychain status) with source labels; token value is never printed
+
+Flags:
+- `--toon` — Output as TOON (default)
+- `--json` — Output as JSON
+- `--csv` — Output as CSV
+- `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
+- `--profile` — Named profile to load
+
+Examples:
+
+```
+invoca config show
+invoca config show --json | jq '.role.source'
+```
 
 ### `invoca feedback`
 
@@ -270,8 +373,8 @@ invoca signal update --call-record-id call-abc --signal '{"name":"quote"}' --dry
 List transactions for an advertiser, network, or affiliate
 
 Flags:
-- `--as` [advertiser|network|affiliate] (required) — Role: advertiser, network, or affiliate
-- `--id` (required) — Advertiser, network, or affiliate ID
+- `--as` [advertiser|network|affiliate] — Role: advertiser, network, or affiliate (defaults to $INVOCA_ROLE)
+- `--id` — Role ID (defaults to $INVOCA_<ROLE>_ID for the resolved role)
 - `--from` — Start date (YYYY-MM-DD, inclusive)
 - `--to` — End date (YYYY-MM-DD, inclusive)
 - `--limit` — Maximum number of transactions (default: 20)
@@ -281,6 +384,7 @@ Flags:
 - `--type` [Call|PostCallEvent|Sale|Signal] — Filter by type: Call, PostCallEvent, Sale, Signal
 - `--transaction-id` — Filter to a specific transaction ID
 - `--call-record-id` — Filter to transactions for a specific call
+- `--require-recording` — Drop transactions without a recording (client-side filter; cursor still tracks API page)
 - `--toon` — Output as TOON (default)
 - `--json` — Output as JSON
 - `--csv` — Output as CSV (flat rows only)
@@ -303,8 +407,8 @@ Positional:
 - `transaction_id` — Invoca transaction ID
 
 Flags:
-- `--as` [advertiser|network|affiliate] (required) — Role: advertiser, network, or affiliate
-- `--id` (required) — Advertiser, network, or affiliate ID
+- `--as` [advertiser|network|affiliate] — Role: advertiser, network, or affiliate (defaults to $INVOCA_ROLE)
+- `--id` — Role ID (defaults to $INVOCA_<ROLE>_ID for the resolved role)
 - `--toon` — Output as TOON (default)
 - `--json` — Output as JSON
 - `--csv` — Output as CSV (flat rows only)
@@ -325,8 +429,8 @@ Positional:
 - `transaction_id` — Invoca transaction ID
 
 Flags:
-- `--as` [advertiser|network|affiliate] (required) — Role: advertiser, network, or affiliate
-- `--id` (required) — Advertiser, network, or affiliate ID
+- `--as` [advertiser|network|affiliate] — Role: advertiser, network, or affiliate (defaults to $INVOCA_ROLE)
+- `--id` — Role ID (defaults to $INVOCA_<ROLE>_ID for the resolved role)
 - `--to` (required) — Destination file path (.mp3)
 - `--force` — Overwrite if --to already exists
 - `--dry-run` — Print what would be downloaded without writing

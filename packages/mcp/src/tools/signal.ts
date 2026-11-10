@@ -2,7 +2,7 @@ import type { FastMCP } from "fastmcp";
 import { z } from "zod";
 import {
   InvocaClient,
-  resolveConfig,
+  loadConfig,
   SignalSearchSchema,
   SignalInputSchema,
   CustomDataItemSchema,
@@ -17,8 +17,8 @@ const SignalApplyParamsShape = z.object({
   call_in_progress: z.boolean().optional(),
 });
 
-function makeClient(): InvocaClient {
-  return new InvocaClient(resolveConfig());
+async function makeClient(): Promise<InvocaClient> {
+  return new InvocaClient(await loadConfig());
 }
 
 export function registerSignalTools(server: FastMCP): void {
@@ -29,7 +29,7 @@ export function registerSignalTools(server: FastMCP): void {
       "Use this for new signal applications. Requires at least one of transaction_id, call_record_id, or call_start_time in the search field, and at least one signal or custom_data entry.",
     parameters: SignalApplyParamsShape,
     execute: async (args) => {
-      const client = makeClient();
+      const client = await makeClient();
       const result = await client.signal.apply(args);
       return JSON.stringify(result, null, 2);
     },
@@ -43,7 +43,7 @@ export function registerSignalTools(server: FastMCP): void {
       "Use this when correcting previously applied signal values.",
     parameters: SignalApplyParamsShape,
     execute: async (args) => {
-      const client = makeClient();
+      const client = await makeClient();
       const result = await client.signal.update(args);
       return JSON.stringify(result, null, 2);
     },

@@ -60,6 +60,24 @@ $ invoca config show --json
 showing `unset` is a field you haven't configured — set the matching
 `env_var` to fix it.
 
+### Store the token in the OS keychain (recommended)
+
+```sh
+invoca auth set oauth                                   # hidden prompt, nothing echoed
+pbpaste | invoca auth set oauth --stdin                 # non-interactive
+op read 'op://Private/Invoca/token' | invoca auth set oauth --stdin
+invoca auth list                                        # set/missing + active source, never values
+invoca auth migrate --dry-run                           # preview moving a .env token in
+invoca auth delete oauth --force                        # remove it
+```
+
+The token is never accepted as an argument. Stored under keychain service
+`invoca-toolkit`, entry `INVOCA_OAUTH_TOKEN`. Env and `.env` still win over the
+keychain (`auth set` warns with `shadowed_by`); `migrate` never edits files, so
+delete the `.env` line yourself. `INVOCA_KEYCHAIN=0` disables the lookup. Only
+the token is a secret: network, role, and IDs stay in env/.env. See
+[`docs/guides/configuration.md`](../../docs/guides/configuration.md).
+
 ### Multiple environments — profiles
 
 When you need to juggle creds across staging / prod / multiple accounts, save
@@ -71,7 +89,7 @@ invoca transactions list --profile prod --from 2026-05-01 --to 2026-05-12
 ```
 
 Profiles live at `~/.config/invoca/profiles.json` (XDG-aware, mode 0600).
-Precedence on every command: **explicit flag > profile > env var**.
+Precedence on every command: **explicit flag > profile > env var > nearest .env > OS keychain**.
 
 ### Bash, fish, PowerShell
 
@@ -177,7 +195,8 @@ transaction, so no signed-URL expiration concerns even on large batches.
 ## Other command groups
 
 - `invoca config show` — print resolved env / profile config, with source
-  labels for every field. Token value is never displayed.
+  labels for every field and `keychain.status`. Token value is never displayed.
+- `invoca auth set|list|delete|migrate` — OS keychain credential storage.
 - `invoca ringpool allocate` — single promo-number allocation.
 - `invoca bulk-ringpool allocate` — batch allocate from a JSON input.
 - `invoca signal apply|update` — write signals + custom data onto an existing

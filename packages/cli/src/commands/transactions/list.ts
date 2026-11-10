@@ -92,7 +92,7 @@ export const transactionsListCommand = buildCommand({
   },
   async func(this: void, flags: Flags) {
     await runCommand(async () => {
-      const config = resolveCliConfig(flags);
+      const config = await resolveCliConfig(flags);
       const { role, id } = resolveRoleAndId(flags, config);
 
       const limit = flags.limit ?? DEFAULT_LIST_LIMIT;

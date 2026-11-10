@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { FastMCP } from "fastmcp";
-import { InvocaClient, resolveConfig } from "@invoca-toolkit/sdk";
+import { InvocaClient, loadConfig } from "@invoca-toolkit/sdk";
 
 const RingPoolAllocateToolParams = z.object({
   id: z.string().min(1).describe("RingPool ID"),
@@ -37,7 +37,7 @@ export function registerRingPoolTools(server: FastMCP): void {
       "Allocate a dynamic trackable promo phone number from an Invoca RingPool. Returns promo_number_formatted, promo_number, and tracking_url.",
     parameters: RingPoolAllocateToolParams,
     execute: async (args: RingPoolAllocateToolInput) => {
-      const config = resolveConfig();
+      const config = await loadConfig();
       const client = new InvocaClient(config);
 
       const { id, key, format = "json", extra, ...knownParams } = args;

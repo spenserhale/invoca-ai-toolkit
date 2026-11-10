@@ -30,7 +30,8 @@ export interface EnvVarSpec {
 }
 
 export const ENVIRONMENT: readonly EnvVarSpec[] = [
-  { name: "INVOCA_OAUTH_TOKEN", brief: "Raw OAuth token (no Bearer prefix); required for Signal + Transactions calls", required: true },
+  { name: "INVOCA_OAUTH_TOKEN", brief: "Raw OAuth token (no Bearer prefix); required for Signal + Transactions calls. Prefer `invoca auth set oauth` (OS keychain) over plaintext env/.env", required: true },
+  { name: "INVOCA_KEYCHAIN", brief: "Set to 0/false/no/off to skip the OS keychain lookup for credentials" },
   { name: "INVOCA_NETWORK", brief: "Network subdomain — the part before .invoca.net (e.g. 'mynetwork')", required: true },
   { name: "INVOCA_ROLE", brief: "Default role: advertiser, network, or affiliate. Lets you omit --as." },
   { name: "INVOCA_ADVERTISER_ID", brief: "Default --id when INVOCA_ROLE=advertiser" },
@@ -47,7 +48,9 @@ export const ENVIRONMENT: readonly EnvVarSpec[] = [
 export const RESOLUTION_PRECEDENCE = [
   "explicit CLI flag (--as, --id, --oauth-token, …)",
   "named profile (--profile name → ~/.config/invoca/profiles.json)",
-  "environment variable (see environment[])",
+  "process environment variable (see environment[])",
+  "nearest .env file (searched upwards from the working directory)",
+  "OS keychain (credentials only; `invoca auth set`, service invoca-toolkit)",
   "schema default",
 ] as const;
 
@@ -118,6 +121,56 @@ export const baseSpecs: CommandSpec[] = [
     mutates: true,
   },
   {
+    path: ["auth", "set"],
+    brief: "Store a credential in the OS keychain (hidden prompt on a TTY, or --stdin); never accepted as an argument",
+    positional: [{ name: "resource", brief: "Credential resource: oauth (INVOCA_OAUTH_TOKEN)" }],
+    flags: [
+      { name: "--key", brief: "Only this credential env name", takesValue: true },
+      { name: "--stdin", brief: "Read the value from stdin (non-interactive)" },
+      DRY_RUN_FLAG,
+      ...FORMAT_FLAGS,
+      DELIVER_FLAG,
+    ],
+    examples: [
+      "invoca auth set oauth",
+      "pbpaste | invoca auth set oauth --stdin",
+      "op read 'op://Vault/Invoca/token' | invoca auth set oauth --stdin",
+    ],
+    mutates: true,
+  },
+  {
+    path: ["auth", "list"],
+    brief: "List credentials with keychain state (set/missing/unknown) and active source; values never printed",
+    flags: [...FORMAT_FLAGS, DELIVER_FLAG],
+    examples: ["invoca auth list", "invoca auth list --json"],
+  },
+  {
+    path: ["auth", "delete"],
+    brief: "Remove a credential from the OS keychain (--force required)",
+    positional: [{ name: "resource", brief: "Credential resource: oauth" }],
+    flags: [
+      { name: "--key", brief: "Only this credential env name", takesValue: true },
+      FORCE_FLAG,
+      DRY_RUN_FLAG,
+      ...FORMAT_FLAGS,
+      DELIVER_FLAG,
+    ],
+    examples: ["invoca auth delete oauth --dry-run", "invoca auth delete oauth --force"],
+    mutates: true,
+  },
+  {
+    path: ["auth", "migrate"],
+    brief: "Copy credentials whose active source is a .env file into the keychain; files are not edited (see clean_up)",
+    flags: [
+      { name: "--overwrite", brief: "Replace keys that already exist in the keychain" },
+      DRY_RUN_FLAG,
+      ...FORMAT_FLAGS,
+      DELIVER_FLAG,
+    ],
+    examples: ["invoca auth migrate --dry-run", "invoca auth migrate"],
+    mutates: true,
+  },
+  {
     path: ["jobs", "list"],
     brief: "List jobs from the local ledger (newest first, bounded)",
     flags: [
@@ -148,7 +201,7 @@ export const baseSpecs: CommandSpec[] = [
   {
     path: ["config", "show"],
     brief:
-      "Print resolved config (role, IDs, network, token presence) with source labels; token value is never printed",
+      "Print resolved config (role, IDs, network, token presence, keychain status) with source labels; token value is never printed",
     flags: [...FORMAT_FLAGS, DELIVER_FLAG, PROFILE_FLAG],
     examples: [
       "invoca config show",

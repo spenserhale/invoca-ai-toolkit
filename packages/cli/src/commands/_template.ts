@@ -47,7 +47,7 @@ export const exampleCommand = buildCommand({
         await emit({ status: "dry_run", would_call: "example.op" }, flags);
         return;
       }
-      const client = buildClient(flags);
+      const client = await buildClient(flags);
       await emit({ ok: true, client: !!client }, flags);
     });
   },

@@ -6,6 +6,10 @@ import { profileSaveCommand } from "./commands/profile/save.js";
 import { profileListCommand } from "./commands/profile/list.js";
 import { profileShowCommand } from "./commands/profile/show.js";
 import { profileDeleteCommand } from "./commands/profile/delete.js";
+import { authSetCommand } from "./commands/auth/set.js";
+import { authListCommand } from "./commands/auth/list.js";
+import { authDeleteCommand } from "./commands/auth/delete.js";
+import { authMigrateCommand } from "./commands/auth/migrate.js";
 import { jobsListCommand } from "./commands/jobs/list.js";
 import { jobsGetCommand } from "./commands/jobs/get.js";
 import { jobsPruneCommand } from "./commands/jobs/prune.js";
@@ -39,6 +43,16 @@ const jobsRoutes = buildRouteMap({
   docs: { brief: "Inspect the local jobs ledger" },
 });
 
+const authRoutes = buildRouteMap({
+  routes: {
+    set: authSetCommand,
+    list: authListCommand,
+    delete: authDeleteCommand,
+    migrate: authMigrateCommand,
+  },
+  docs: { brief: "Store credentials in the OS keychain (no plaintext at rest)" },
+});
+
 const configRoutes = buildRouteMap({
   routes: {
     show: configShowCommand,
@@ -50,6 +64,7 @@ const routes = buildRouteMap({
   routes: {
     "agent-context": agentContextCommand,
     feedback: feedbackCommand,
+    auth: authRoutes,
     config: configRoutes,
     profile: profileRoutes,
     jobs: jobsRoutes,

@@ -1,6 +1,7 @@
 import { buildCommand } from "@stricli/core";
 import { runCommand } from "../../lib/errors.js";
 import { emit } from "../../lib/render.js";
+import type { ResolvedConfig } from "@invoca-toolkit/sdk";
 import { resolveCliConfig } from "../../lib/sdk.js";
 import { formatFlags, profileFlag, deliverFlag } from "../../lib/flags.js";
 
@@ -14,15 +15,22 @@ interface Flags {
 
 interface FieldView {
   readonly value: string | undefined;
-  readonly source: "flag" | "env" | "profile" | "default" | "unset";
+  /** "env", "envfile:<path>", "keychain", "profile", "default", or "unset". */
+  readonly source: string;
   readonly env_var?: string;
 }
 
-function fromEnv(envVar: string, value: string | undefined): FieldView {
-  if (value === undefined || value === "") {
-    return { value: undefined, source: "unset", env_var: envVar };
-  }
-  return { value, source: "env", env_var: envVar };
+function fromSources(
+  config: ResolvedConfig,
+  envVar: string,
+  value: string | undefined,
+  fallback: "default" | "unset" = "unset",
+): FieldView {
+  const source = config.sources[envVar];
+  if (source && value !== undefined) return { value, source, env_var: envVar };
+  if (value !== undefined && fallback === "default") return { value, source: "default", env_var: envVar };
+  if (value !== undefined) return { value, source: "profile", env_var: envVar };
+  return { value: undefined, source: "unset", env_var: envVar };
 }
 
 export const configShowCommand = buildCommand({
@@ -39,42 +47,22 @@ export const configShowCommand = buildCommand({
   },
   async func(this: void, flags: Flags) {
     await runCommand(async () => {
-      const env = process.env;
-      const config = resolveCliConfig(flags);
+      const config = await resolveCliConfig(flags);
 
-      const role: FieldView = fromEnv("INVOCA_ROLE", env.INVOCA_ROLE);
-      const network: FieldView =
-        env.INVOCA_NETWORK !== undefined && env.INVOCA_NETWORK !== ""
-          ? { value: env.INVOCA_NETWORK, source: "env", env_var: "INVOCA_NETWORK" }
-          : {
-              value: config.network,
-              source: "default",
-              env_var: "INVOCA_NETWORK",
-            };
-
-      const advertiser_id = fromEnv(
-        "INVOCA_ADVERTISER_ID",
-        env.INVOCA_ADVERTISER_ID,
-      );
-      const network_id = fromEnv("INVOCA_NETWORK_ID", env.INVOCA_NETWORK_ID);
-      const affiliate_id = fromEnv("INVOCA_AFFILIATE_ID", env.INVOCA_AFFILIATE_ID);
-
+      const role = fromSources(config, "INVOCA_ROLE", config.role);
+      const network = fromSources(config, "INVOCA_NETWORK", config.network, "default");
+      const advertiser_id = fromSources(config, "INVOCA_ADVERTISER_ID", config.advertiserId);
+      const network_id = fromSources(config, "INVOCA_NETWORK_ID", config.networkId);
+      const affiliate_id = fromSources(config, "INVOCA_AFFILIATE_ID", config.affiliateId);
+      const tokenSource = config.credentialSources.INVOCA_OAUTH_TOKEN ?? "missing";
       const oauth_token: FieldView = config.oauthToken
-        ? { value: "<set>", source: "env", env_var: "INVOCA_OAUTH_TOKEN" }
+        ? {
+            value: "<set>",
+            source: tokenSource === "override" ? "profile" : tokenSource,
+            env_var: "INVOCA_OAUTH_TOKEN",
+          }
         : { value: undefined, source: "unset", env_var: "INVOCA_OAUTH_TOKEN" };
-
-      const timeout_ms: FieldView =
-        env.INVOCA_TIMEOUT_MS !== undefined && env.INVOCA_TIMEOUT_MS !== ""
-          ? {
-              value: String(config.timeoutMs),
-              source: "env",
-              env_var: "INVOCA_TIMEOUT_MS",
-            }
-          : {
-              value: String(config.timeoutMs),
-              source: "default",
-              env_var: "INVOCA_TIMEOUT_MS",
-            };
+      const timeout_ms = fromSources(config, "INVOCA_TIMEOUT_MS", String(config.timeoutMs), "default");
 
       const view = {
         role,
@@ -85,6 +73,8 @@ export const configShowCommand = buildCommand({
         oauth_token,
         timeout_ms,
         profile: flags.profile ?? null,
+        keychain: config.keychain,
+        env_files: config.envFiles,
       };
 
       await emit(view, flags);

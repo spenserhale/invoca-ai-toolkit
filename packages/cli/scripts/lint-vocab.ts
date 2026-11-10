@@ -25,7 +25,15 @@ const CANONICAL_VERBS = new Set([
   "update",
   "create",
   "download",
+  "set",
+  "migrate",
 ]);
+
+// Non-destructive mutations guarded by other means (signal: API-level;
+// auth set/migrate: never overwrite silently without --overwrite or an explicit set).
+const FORCE_EXEMPT = (path: readonly string[]): boolean =>
+  path.includes("signal") ||
+  (path[0] === "auth" && (path[1] === "set" || path[1] === "migrate"));
 
 const BANNED_FLAGS = new Set([
   "-y",
@@ -81,7 +89,7 @@ for (const spec of allSpecs()) {
 
   if (spec.mutates) {
     for (const required of REQUIRED_MUTATION_FLAGS) {
-      if (!flagNames.includes(required) && !spec.path.includes("signal")) {
+      if (!flagNames.includes(required) && !FORCE_EXEMPT(spec.path)) {
         errors.push(`${spec.path.join(" ")}: marked mutates but missing "${required}"`);
       }
     }

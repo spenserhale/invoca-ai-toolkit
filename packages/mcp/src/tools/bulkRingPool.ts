@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { FastMCP } from "fastmcp";
-import { InvocaClient, resolveConfig, type BulkRingPoolAllocateRequest } from "@invoca-toolkit/sdk";
+import { InvocaClient, loadConfig, type BulkRingPoolAllocateRequest } from "@invoca-toolkit/sdk";
 
 export function registerBulkRingPoolTools(server: FastMCP): void {
   server.addTool({
@@ -19,7 +19,7 @@ export function registerBulkRingPoolTools(server: FastMCP): void {
       ).min(1),
     }),
     execute: async ({ requests }) => {
-      const config = resolveConfig();
+      const config = await loadConfig();
       const client = new InvocaClient(config);
       const results = await client.bulkRingPool.allocate(
         requests as BulkRingPoolAllocateRequest[],

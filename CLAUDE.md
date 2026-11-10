@@ -37,7 +37,7 @@ Per-package: `bun run --filter @invoca-toolkit/<pkg> <script>`. The MCP package 
 
 ## Configuration
 
-`INVOCA_API_KEY` (required) and `INVOCA_BASE_URL` (defaults to `https://api.invoca.com`). Read via `resolveConfig()` from `@invoca-toolkit/sdk`. `.env.example` lives at the root; copy to `.env` for local dev.
+`INVOCA_OAUTH_TOKEN` (the only secret), `INVOCA_NETWORK`, `INVOCA_ROLE`, and `INVOCA_{ADVERTISER,NETWORK,AFFILIATE}_ID`. CLI commands and MCP tools resolve config with `await loadConfig()` (keychain-aware); `resolveConfig()` is the sync, keychain-free variant. Precedence: explicit/profile > process env > nearest `.env` > OS keychain (`Bun.secrets`, service `invoca-toolkit`) > default. `INVOCA_KEYCHAIN=0` disables the keychain. Tests must never touch the real keychain: inject an in-memory `SecretStore`, and set `INVOCA_KEYCHAIN=0` in every spawned CLI/MCP test env. See `docs/guides/configuration.md`. `.env.example` lives at the root; copy to `.env` for local dev.
 
 ## Conventions
 

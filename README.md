@@ -25,7 +25,7 @@ curl -fsSL https://raw.githubusercontent.com/spenserhale/invoca-ai-toolkit/main/
 ```
 
 The script detects your OS + architecture, downloads the matching binary from the latest release, verifies its SHA256, and installs to `$HOME/.local/bin/invoca`.
-Set `INVOCA_TOOLKIT_VERSION=v0.1.1` to pin a release or
+Set `INVOCA_TOOLKIT_VERSION=v0.2.0` to pin a release or
 `INVOCA_TOOLKIT_INSTALL=$HOME/bin` to choose the install directory.
 
 **Windows:** download `invoca-windows-x64.exe` from the [latest release](https://github.com/spenserhale/invoca-ai-toolkit/releases/latest) and put it on your `PATH`.
@@ -48,6 +48,23 @@ EOF
 
 source ~/.zshrc
 ```
+
+### Keep the token out of plaintext: OS keychain
+
+Instead of exporting `INVOCA_OAUTH_TOKEN`, store it once in the OS keychain
+(macOS Keychain, Linux Secret Service, Windows Credential Manager):
+
+```sh
+invoca auth set oauth                         # hidden prompt
+op read 'op://Private/Invoca/token' | invoca auth set oauth --stdin
+invoca auth list                              # keychain state + active source, never values
+invoca auth migrate --dry-run                 # move a .env token into the keychain
+```
+
+Precedence: flag/profile > env > nearest `.env` > keychain. Set
+`INVOCA_KEYCHAIN=0` to skip the lookup. The MCP server reads the keychain too,
+so its host config needs no token in an `env` block. Details:
+[`docs/guides/configuration.md`](./docs/guides/configuration.md).
 
 `INVOCA_ROLE` + the matching `INVOCA_<ROLE>_ID` let you omit `--as` / `--id`
 on every command. Override on a single call with `--as <role> --id <id>` when
