@@ -43,7 +43,7 @@ jobs:
       - name: Compile
         run: |
           mkdir -p dist
-          bun build ./packages/cli/src/bin.ts --compile --target=${{ matrix.target }} --outfile dist/${{ matrix.asset }}
+          bun build ./packages/cli/src/bin.ts --compile --no-compile-autoload-bunfig --target=${{ matrix.target }} --outfile dist/${{ matrix.asset }}
       - name: Smoke test (linux-x64 only)
         if: matrix.target == 'bun-linux-x64'
         run: ./dist/${{ matrix.asset }} agent-context --json | head -5
