@@ -27,6 +27,7 @@ const CANONICAL_VERBS = new Set([
   "download",
   "set",
   "migrate",
+  "upgrade",
 ]);
 
 // Non-destructive mutations guarded by other means (signal: API-level;

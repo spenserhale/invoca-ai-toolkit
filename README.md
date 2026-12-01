@@ -30,6 +30,8 @@ Set `INVOCA_TOOLKIT_VERSION=v0.2.0` to pin a release or
 
 **Windows:** download `invoca-windows-x64.exe` from the [latest release](https://github.com/spenserhale/invoca-ai-toolkit/releases/latest) and put it on your `PATH`.
 
+**Upgrade:** run `invoca upgrade`, or `invoca upgrade --check` to see whether a newer release exists. Version 0.2.0 and older have no `upgrade` command, so rerun the install command once.
+
 After install, run `invoca --help` or `invoca agent-context --json` to see every command.
 
 ## Configure the CLI

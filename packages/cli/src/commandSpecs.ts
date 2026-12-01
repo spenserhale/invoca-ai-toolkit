@@ -214,6 +214,20 @@ export const baseSpecs: CommandSpec[] = [
     positional: [{ name: "text", brief: "Feedback message" }],
     flags: [...FORMAT_FLAGS, DELIVER_FLAG],
   },
+  {
+    path: ["upgrade"],
+    brief: "Upgrade the standalone binary to the latest release (SHA256 verified)",
+    flags: [
+      { name: "--check", brief: "Report whether a newer version exists; install nothing" },
+      { name: "--version", brief: "Install a specific release (e.g. 0.2.0)", takesValue: true },
+      { name: "--force", brief: "Reinstall the same version, or allow a downgrade" },
+      DRY_RUN_FLAG,
+      ...FORMAT_FLAGS,
+      DELIVER_FLAG,
+    ],
+    examples: ["invoca upgrade --check", "invoca upgrade"],
+    mutates: true,
+  },
 ];
 
 export const familySpecs: CommandSpec[] = [];

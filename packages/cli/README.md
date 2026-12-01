@@ -16,6 +16,10 @@ Installs to `$HOME/.local/bin/invoca`. Verified by SHA256.
 Set `INVOCA_TOOLKIT_VERSION` to pin a release or `INVOCA_TOOLKIT_INSTALL` to
 change the install directory.
 
+To upgrade, run `invoca upgrade`. `invoca upgrade --check` only reports whether
+a newer release exists. Version 0.2.0 and older have no `upgrade` command, so
+rerun the install command once.
+
 ## Configure
 
 The CLI reads everything from env vars. The fastest path: add them to your
@@ -204,6 +208,8 @@ transaction, so no signed-URL expiration concerns even on large batches.
 - `invoca jobs list|get|prune` — local jobs ledger (for `--idempotency-key`
   retries).
 - `invoca profile save|list|show|delete` — named credential profiles.
+- `invoca upgrade` — replace the standalone binary with the latest release
+  (SHA256 verified). Flags: `--check`, `--version`, `--dry-run`, `--force`.
 - `invoca feedback "<text>"` — record local feedback; POSTs upstream if
   `INVOCA_FEEDBACK_ENDPOINT` is set.
 
