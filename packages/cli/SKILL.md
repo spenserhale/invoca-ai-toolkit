@@ -266,6 +266,27 @@ Flags:
 - `--csv` — Output as CSV
 - `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
 
+### `invoca upgrade`
+
+Upgrade the standalone binary to the latest release (SHA256 verified)
+
+Flags:
+- `--check` — Report whether a newer version exists; install nothing
+- `--version` — Install a specific release (e.g. 0.2.0)
+- `--force` — Reinstall the same version, or allow a downgrade
+- `--dry-run` — Validate; no side effects
+- `--toon` — Output as TOON (default)
+- `--json` — Output as JSON
+- `--csv` — Output as CSV
+- `--deliver` [stdout|file:<dest>|webhook:<dest>] — Route output: stdout (default), file:<path>, webhook:<url>
+
+Examples:
+
+```
+invoca upgrade --check
+invoca upgrade
+```
+
 ### `invoca ringpool allocate`
 
 Allocate a promo number from a RingPool

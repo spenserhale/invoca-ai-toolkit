@@ -62,6 +62,14 @@ describe("CLI end-to-end", () => {
     expect(context.environment.map((e) => e.name)).toContain("INVOCA_KEYCHAIN");
   });
 
+  it("refuses to upgrade when running from source", async () => {
+    const result = await runCli(["upgrade", "--json"], tempDir());
+    expect(result.code).toBe(3);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("error[E_CONFIG]");
+    expect(result.stderr).toContain("install.sh");
+  });
+
   it("reports keychain disabled in config show", async () => {
     const result = await runCli(["config", "show", "--json"], tempDir());
     expect(result.code).toBe(0);

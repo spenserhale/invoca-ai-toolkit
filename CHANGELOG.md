@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Versions follow semver.
 
+## Unreleased
+
+### Added
+
+- `invoca upgrade` downloads the latest release binary, verifies its SHA256, and replaces the running executable. `--check` reports without installing, `--version` picks a release, `--dry-run` previews, and `--force` reinstalls or downgrades. Versions before this one need to rerun `install.sh` once to get it.
+
+### Security
+
+- Standalone binaries no longer load `bunfig.toml` from the directory they run in. A `preload` entry there could run code.
+
 ## 0.2.0 - 2026-11-10
 
 ### Added

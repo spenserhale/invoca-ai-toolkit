@@ -2,6 +2,7 @@ import { buildApplication, buildRouteMap } from "@stricli/core";
 import { agentContextCommand } from "./commands/agentContext.js";
 import { configShowCommand } from "./commands/config/show.js";
 import { feedbackCommand } from "./commands/feedback.js";
+import { upgradeCommand } from "./commands/upgrade.js";
 import { profileSaveCommand } from "./commands/profile/save.js";
 import { profileListCommand } from "./commands/profile/list.js";
 import { profileShowCommand } from "./commands/profile/show.js";
@@ -64,6 +65,7 @@ const routes = buildRouteMap({
   routes: {
     "agent-context": agentContextCommand,
     feedback: feedbackCommand,
+    upgrade: upgradeCommand,
     auth: authRoutes,
     config: configRoutes,
     profile: profileRoutes,
