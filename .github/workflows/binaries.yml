@@ -26,9 +26,12 @@ jobs:
           - { target: bun-windows-x64, asset: invoca-windows-x64.exe }
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Build the release's own code. Without this, a manual run builds the default branch.
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun build packages/cli/src/bin.ts --compile --no-compile-autoload-bunfig --minify --target=${{ matrix.target }} --outfile packages/cli/dist/${{ matrix.asset }}
+      - run: bun build packages/cli/src/bin.ts --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --minify --target=${{ matrix.target }} --outfile packages/cli/dist/${{ matrix.asset }}
       - run: cd packages/cli/dist && shasum -a 256 ${{ matrix.asset }} > ${{ matrix.asset }}.sha256
       - uses: softprops/action-gh-release@v2
         with:

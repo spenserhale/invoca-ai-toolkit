@@ -21,7 +21,7 @@ explicit input (CLI flag / --profile) > process env > nearest .env > OS keychain
 ```
 
 - **Process env**: exported variables, `op run`, CI secrets, or an MCP host `env` block.
-- **Nearest `.env`**: `.env` files are searched from the working directory up to `/`; the nearest file wins per key.
+- **Nearest `.env`**: `.env` files are searched from the working directory up to `/`; the nearest file wins per key. The standalone binary reads only the configuration settings from `.env`. It does not load other variables from it, such as `HTTPS_PROXY`, `NODE_TLS_REJECT_UNAUTHORIZED` or `INVOCA_FEEDBACK_ENDPOINT`; export those instead.
 - **OS keychain**: entries under service `invoca-toolkit`, named by env var (`INVOCA_OAUTH_TOKEN`).
 - A `.env` value beats the keychain. If you move a token into the keychain, delete it from `.env`.
 
