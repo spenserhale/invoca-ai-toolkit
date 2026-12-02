@@ -7,7 +7,7 @@ import { registerConfigTools } from "./tools/config.js";
 
 export const server = new FastMCP({
   name: "invoca-toolkit",
-  version: "0.2.0",
+  version: "0.3.0",
 });
 
 registerRingPoolTools(server);
