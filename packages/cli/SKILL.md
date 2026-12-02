@@ -1,11 +1,11 @@
 ---
 name: invoca
-description: Drive the Invoca Platform API from the command line (v0.2.0)
+description: Drive the Invoca Platform API from the command line (v0.3.0)
 ---
 
 # invoca
 
-Bun-compiled CLI for the Invoca Platform API. Version 0.2.0.
+Bun-compiled CLI for the Invoca Platform API. Version 0.3.0.
 
 ## Configuration
 
