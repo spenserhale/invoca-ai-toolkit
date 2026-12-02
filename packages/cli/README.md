@@ -17,8 +17,9 @@ Set `INVOCA_TOOLKIT_VERSION` to pin a release or `INVOCA_TOOLKIT_INSTALL` to
 change the install directory.
 
 To upgrade, run `invoca upgrade`. `invoca upgrade --check` only reports whether
-a newer release exists. Version 0.2.0 and older have no `upgrade` command, so
-rerun the install command once.
+a newer release exists (with `--version`, whether that release is newer).
+Version 0.2.0 and older have no `upgrade` command, so rerun the install command
+once, with `INVOCA_TOOLKIT_VERSION` unset. On Windows, download the new `.exe`.
 
 ## Configure
 

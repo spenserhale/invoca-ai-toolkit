@@ -271,7 +271,7 @@ Flags:
 Upgrade the standalone binary to the latest release (SHA256 verified)
 
 Flags:
-- `--check` — Report whether a newer version exists; install nothing
+- `--check` — Compare the installed version with the latest release (or --version); install nothing
 - `--version` — Install a specific release (e.g. 0.2.0)
 - `--force` — Reinstall the same version, or allow a downgrade
 - `--dry-run` — Validate; no side effects

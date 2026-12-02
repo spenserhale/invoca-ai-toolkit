@@ -63,7 +63,8 @@ describe("CLI end-to-end", () => {
   });
 
   it("refuses to upgrade when running from source", async () => {
-    const result = await runCli(["upgrade", "--json"], tempDir());
+    // execPath here is the real Bun runtime. --dry-run keeps a broken guard from replacing it.
+    const result = await runCli(["upgrade", "--dry-run", "--json"], tempDir());
     expect(result.code).toBe(3);
     expect(result.stdout).toBe("");
     expect(result.stderr).toContain("error[E_CONFIG]");

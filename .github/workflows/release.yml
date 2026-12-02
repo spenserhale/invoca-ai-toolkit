@@ -14,6 +14,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - name: Check the tag matches the CLI version
+        run: |
+          version=$(jq -r .version packages/cli/package.json)
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match packages/cli/package.json version $version"
+            exit 1
+          fi
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun test
@@ -32,6 +39,8 @@ jobs:
             asset: invoca-darwin-x64
           - target: bun-linux-x64
             asset: invoca-linux-x64
+          - target: bun-linux-arm64
+            asset: invoca-linux-arm64
           - target: bun-windows-x64
             asset: invoca-windows-x64.exe
     steps:
@@ -43,7 +52,7 @@ jobs:
       - name: Compile
         run: |
           mkdir -p dist
-          bun build ./packages/cli/src/bin.ts --compile --no-compile-autoload-bunfig --target=${{ matrix.target }} --outfile dist/${{ matrix.asset }}
+          bun build ./packages/cli/src/bin.ts --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --target=${{ matrix.target }} --outfile dist/${{ matrix.asset }}
       - name: Smoke test (linux-x64 only)
         if: matrix.target == 'bun-linux-x64'
         run: ./dist/${{ matrix.asset }} agent-context --json | head -5
@@ -80,5 +89,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: release/*
+          # A v1.2.3-rc.1 tag must not become "latest", or `invoca upgrade` would install it.
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
           fail_on_unmatched_files: true
