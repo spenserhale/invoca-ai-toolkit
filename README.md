@@ -34,6 +34,9 @@ Set `INVOCA_TOOLKIT_VERSION=v0.3.0` to pin a release or
 
 After install, run `invoca --help` or `invoca agent-context --json` to see every command.
 
+The Release workflow signs and notarizes both macOS binaries. For a manual
+build of an existing tag, run `gh workflow run release.yml -f tag=vX.Y.Z`.
+
 ## Configure the CLI
 
 Set credentials + role defaults once in your shell startup file (`~/.zshrc`
